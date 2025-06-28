@@ -26,6 +26,13 @@ RETRY_INTERVAL    = 60      # seconds between inbox checks
 TIMEOUT           = 3600 # overall timeout before giving up
 REMINDER_INTERVAL = 60      # seconds between reminder rounds
 
+# Email mapping for each target type
+EMAIL_TARGETS = {
+    "dot": "bhuvan.maddala@gmail.com",
+    "bank": "lakshmisrinivas365@gmail.com", 
+    "payment": "saisumakar05082005@gmail.com",
+    "meta": "sumakar5005@gmail.com"
+}
 
 TARGETS = {
     "dot": (
@@ -241,6 +248,22 @@ def send_email(subject: str, body: str, recipient: str, in_reply_to: str = None)
         smtp.send_message(msg)
     return msg['Message-ID']
 
+def extract_email_address(from_field):
+    """Extract email address from 'From' field, handling both formats:
+    'Name <email@domain.com>' and 'email@domain.com'
+    """
+    if not from_field:
+        return ""
+    
+    # Use regex to extract email from angle brackets or just the email itself
+    email_pattern = r'<([^>]+)>|([^\s<>]+@[^\s<>]+)'
+    match = re.search(email_pattern, from_field)
+    
+    if match:
+        # Return the email from angle brackets or the standalone email
+        return match.group(1) or match.group(2)
+    
+    return from_field.strip()
 
 # ─── IMAP FETCH & ATTACHMENTS ──────────────────────────────────────────────────
 def fetch_all_replies(since: datetime):
@@ -261,17 +284,24 @@ def fetch_all_replies(since: datetime):
         typ, msg_data = mail.fetch(num, '(RFC822)')
         msg = BytesParser(policy=policy.default).parsebytes(msg_data[0][1])
         subj = msg.get('Subject', '')
-        print(f"[DEBUG] Processing email with subject: {subj}")
-
-        # Determine which target this reply belongs to
+        from_field = msg.get('From', '')
+        
+        print(f"[DEBUG] Processing email #{num} from: {from_field}, subject: {subj}")
+        
+        # Extract clean email address
+        sender_email = extract_email_address(from_field)
+        print(f"[DEBUG] Extracted sender email: {sender_email}")
+        
+        # Match by email address only
         target_key = None
-        for key, (original_subject, _) in TARGETS.items():
-            if f"Re: {original_subject}" in subj or original_subject in subj:
+        for key, target_email in EMAIL_TARGETS.items():
+            if sender_email.lower() == target_email.lower():
                 target_key = key
                 break
         
-        if target_key is None:
-            print(f"[DEBUG] Skipping unrelated email: {subj}")
+        if not target_key:
+            print(f"[DEBUG] No match for sender {sender_email}; marking Seen and skipping")
+            mail.store(num, '+FLAGS', '\\Seen')
             continue
 
         print(f"[DEBUG] Email matched target: {target_key}")
@@ -308,10 +338,6 @@ def fetch_all_replies(since: datetime):
     mail.logout()
     return results
 
-
-
-
-
 # ─── MAIN WORKFLOW ─────────────────────────────────────────────────────────────
 def run():
     profile    = load_profile()
@@ -320,28 +346,14 @@ def run():
     replied    = { key: False for key in TARGETS }
 
     # Send all emails
-    # Send all emails
     for key, (subject, tpl) in TARGETS.items():
         if not profile.get(f"sent_to_{key}", False):
-
-            # Set recipient email based on key
-            if key == "dot":
-                recipient = "bhuvan.maddala@gmail.com"
-            elif key == "bank":
-                recipient = "lakshmisrinivas365@gmail.com"
-            elif key == "payment":
-                recipient = "saisumakar05082005@gmail.com"
-            elif key == "meta":
-                recipient = "bhuvan.maddala@gmail.com"
-            else:
-                recipient = "bhuvan.maddala@gmail.com"  # fallback
-            
+            recipient = EMAIL_TARGETS[key]
             msg_id = send_email(subject, render(tpl, profile), recipient)
             send_times[key] = datetime.now()
             profile[f"sent_to_{key}"] = True
             profile[f"message_id_{key}"] = msg_id
             save_profile(profile)
-
 
     # Poll for replies
     deadline      = start_time + timedelta(seconds=TIMEOUT)
@@ -353,7 +365,7 @@ def run():
         
         for key, reply_data in all_replies.items():
             if replied[key]:
-                print("replied[key] is True, skipping")
+                print(f"[DEBUG] {key} already replied, skipping")
                 continue
                 
             body = reply_data['body']
@@ -364,12 +376,10 @@ def run():
             if not body and not files:
                 continue
 
-
-            
-
             replied[key] = True
+            print(f"[DEBUG] Marked {key} as replied")
 
-        # 2) Periodic threaded reminders
+        # Periodic threaded reminders
         now = datetime.now()
         if now >= next_reminder:
             for key, done in replied.items():
@@ -378,49 +388,27 @@ def run():
                     orig_msg_id = profile.get(f"message_id_{key}")
                     threaded_subject = f"Re: {subject}"
                     reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
+                    recipient = EMAIL_TARGETS[key]
 
-                    # 👇 Add recipient logic based on key
-                    if key == "dot":
-                        recipient = "bhuvan.maddala@gmail.com"
-                    elif key == "bank":
-                        recipient = "lakshmisrinivas365@gmail.com"
-                    elif key == "payment":
-                        recipient = "saisumakar05082005@gmail.com"
-                    elif key == "meta":
-                        recipient = "bhuvan.maddala@gmail.com"
-                    else:
-                        recipient = "bhuvan.maddala@gmail.com"
-
-                    send_email(threaded_subject, reminder_body,recipient=recipient,in_reply_to=orig_msg_id)
+                    send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
                     print(f"[DEBUG] run: sent threaded reminder for {key} at {now.isoformat()}")
             next_reminder += timedelta(seconds=REMINDER_INTERVAL)
 
-            # 3) Wait before next poll
-            time.sleep(RETRY_INTERVAL)
+        # Wait before next poll
+        time.sleep(RETRY_INTERVAL)
 
     # Send final reminders for unreplied emails
-    for key,done in replied.items():
+    for key, done in replied.items():
         if not done:
-                subject, tpl = TARGETS[key]
-                # Match recipient again using key
-                if key == "dot":
-                    recipient = "bhuvan.maddala@gmail.com"
-                elif key == "bank":
-                    recipient = "lakshmisrinivas365@gmail.com"
-                elif key == "payment":
-                    recipient = "saisumakar05082005@gmail.com"
-                elif key == "meta":
-                    recipient = "bhuvan.maddala@gmail.com"
-                else:
-                    recipient = "bhuvan.maddala@gmail.com"
+            subject, tpl = TARGETS[key]
+            recipient = EMAIL_TARGETS[key]
+            orig_msg_id = profile.get(f"message_id_{key}")
+            threaded_subject = f"Re: {subject}"
+            reminder_body = render(tpl, profile) + "\n\n**Final Reminder: Awaiting your reply**"
+            send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
+            print(f"[DEBUG] Sent final reminder for {key}")
 
-                orig_msg_id = profile.get(f"message_id_{key}")
-                threaded_subject = f"Re: {subject}"
-                reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
-                send_email(threaded_subject, reminder_body,recipient=recipient,in_reply_to=orig_msg_id)
-
-
-        print(f"[DEBUG] Final status: {replied}")
+    print(f"[DEBUG] Final status: {replied}")
 
 if __name__ == '__main__':
     run()

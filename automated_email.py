@@ -34,154 +34,226 @@ EMAIL_TARGETS = {
     "meta": "sumakar5005@gmail.com"
 }
 
-TARGETS = {
-    "dot": (
-        "Request for Subscriber Details of Mobile Numbers Involved in WhatsApp-Based Online Scam",
-        """\
+# ─── DYNAMIC EMAIL TEMPLATES ──────────────────────────────────────────────────
+def generate_dot_email(profile):
+    """Generate DOT email with dynamic mobile numbers"""
+    mobile_numbers = profile.get('platform_info', {}).get('mobile_numbers', [])
+    if not mobile_numbers:
+        mobile_numbers = ["[No mobile numbers found]"]
+    
+    mobile_list = "\n".join([f"• {num}" for num in mobile_numbers])
+    
+    subject = "Request for Subscriber Details of Mobile Numbers Involved in WhatsApp-Based Online Scam"
+    
+    body = f"""\
 Respected Sir/Madam,
 I am writing to request subscriber information under Section 91 of the Criminal Procedure Code, 1973, in connection with an investigation into an online fraud involving cheating and cyber deception under Section 420 of the IPC and Section 66-D of the Information Technology Act.
+
 During the course of the investigation, several mobile numbers were found to be associated with a fraudulent WhatsApp group promoting fake investment opportunities. These numbers appear to have played a role in orchestrating or facilitating the scam.
 
 The mobile numbers identified are as follows:
-• [Mobile Number 1]
-• [Mobile Number 2]
-• [Mobile Number 3]
+{mobile_list}
 
 To aid in the investigation and enable further legal action, I kindly request you to furnish the following subscriber details for each of the listed numbers:
 ●	SIM Holder Name
-
 ●	ID Proof submitted during activation
-
 ●	Registered Address
-
 ●	Date of Activation
-
 ●	Service Provider Name
-
 ●	SIM Retailer (including name and outlet address, if available)
 
 This information is essential for identifying and tracing the individuals involved. I would be grateful if the requested data, along with relevant attested documents, could be provided at the earliest.
-Thank you for your prompt attention and cooperation in this matter of public concern.
-Warm regards,
- Inspector of Police
- Email: nodel.aihackathon@gmail.com
- Phone: 9999999999
 
+Thank you for your prompt attention and cooperation in this matter of public concern.
+
+Warm regards,
+{profile.get('investigation_metadata', {}).get('investigating_officer', 'Inspector of Police')}
+{profile.get('investigation_metadata', {}).get('station_name', 'Cyber Crime Unit')}
+Email: {profile.get('investigation_metadata', {}).get('contact_email', 'nodel.aihackathon@gmail.com')}
+Phone: {profile.get('investigation_metadata', {}).get('contact_phone', '9999999999')}
 """
-    ),
-    "bank": (
-        "Request for Account Holder Details and Transaction History – Suspected Involvement in Online Scam Activity (U/s 91 CrPC)",
-        """\
+    return subject, body
+
+def generate_bank_email(profile):
+    """Generate Bank email with dynamic account details"""
+    bank_accounts = profile.get('merchant_info', {}).get('bank_accounts', [])
+    if not bank_accounts:
+        account_list = "• [No bank accounts found]"
+    else:
+        account_lines = []
+        for i, account in enumerate(bank_accounts, 1):
+            account_lines.append(f"Account {i}:")
+            account_lines.append(f"• Account Number: {account.get('account_number', 'N/A')}")
+            account_lines.append(f"• Bank Name: {account.get('bank_name', 'N/A')}")
+            account_lines.append(f"• IFSC Code: {account.get('ifsc_code', 'N/A')}")
+            account_lines.append(f"• Branch: {account.get('branch', 'N/A')}")
+            account_lines.append("")
+        account_list = "\n".join(account_lines)
+    
+    subject = "Request for Account Holder Details and Transaction History – Suspected Involvement in Online Scam Activity (U/s 91 CrPC)"
+    
+    body = f"""\
 Respected Sir/Madam,
 This is to bring to your kind attention that during cyber surveillance and routine intelligence monitoring, a WhatsApp group has been identified that appears to be involved in a large-scale online investment fraud. The group lures unsuspecting individuals with deceptive investment opportunities and collects funds under false pretenses.
+
 As part of the preliminary investigation, we have identified the following bank account(s) suspected to be used for receiving money from victims:
 
 Suspected Beneficiary Account Details:
-
- • Account Number: [Insert Account Number 1]
- • Bank Name: [Insert Bank Name]
- • IFSC Code: [Insert IFSC Code]
- • Account Number: [Insert Account Number 2]
- • Bank Name: [Insert Bank Name]
- • IFSC Code: [Insert IFSC Code]
+{account_list}
 
 Request for Information under Section 91 CrPC:
 You are kindly requested to provide the following details for each of the above-mentioned accounts:
 1.	Account Holder's Full Name
-
 2.	Father's Name
-
 3.	Registered Address as per KYC
-
 4.	Mobile Number linked to the account
-
 5.	Email ID linked to the account (if available)
-
 6.	Date of Account Opening
-
 7.	Mode of Account Opening (Online/Offline)
-
 8.	KYC Documents submitted (Photo ID & Address Proof)
-
 9.	Last 10 transactions carried out from the account (credit/debit with date, amount, and counterparty details, if available)
 
 This information is critical for verifying the identity and activities of the suspected individuals and proceeding with further legal action. We request your cooperation in treating this matter as urgent and furnishing the requested details along with attested supporting documents at the earliest.
-Warm regards,
- Inspector of Police
- Email: nodel.aihackathon@gmail.com
- Phone: 9999999999
 
+Warm regards,
+{profile.get('investigation_metadata', {}).get('investigating_officer', 'Inspector of Police')}
+{profile.get('investigation_metadata', {}).get('station_name', 'Cyber Crime Unit')}
+Email: {profile.get('investigation_metadata', {}).get('contact_email', 'nodel.aihackathon@gmail.com')}
+Phone: {profile.get('investigation_metadata', {}).get('contact_phone', '9999999999')}
 """
-    ),
-    "payment": (
-        "Request for Merchant and Transaction Details – Suspected Online Scam Activity – U/s 91 CrPC",
-        """\
+    return subject, body
+
+def generate_payment_email(profile):
+    """Generate Payment Gateway email with dynamic merchant details"""
+    payment_gateways = profile.get('merchant_info', {}).get('payment_gateways', [])
+    merchant_ids = profile.get('merchant_info', {}).get('merchant_ids', [])
+    
+    # Combine both sources of merchant information
+    merchant_details = []
+    
+    # Add from payment_gateways
+    for gateway in payment_gateways:
+        details = f"• Merchant ID: {gateway.get('merchant_id', 'N/A')}"
+        if gateway.get('gateway_name'):
+            details += f" (Gateway: {gateway.get('gateway_name')})"
+        if gateway.get('upi_id'):
+            details += f" | UPI ID: {gateway.get('upi_id')}"
+        if gateway.get('payment_url'):
+            details += f" | Payment URL: {gateway.get('payment_url')}"
+        merchant_details.append(details)
+    
+    # Add standalone merchant IDs
+    for mid in merchant_ids:
+        if not any(gw.get('merchant_id') == mid for gw in payment_gateways):
+            merchant_details.append(f"• Merchant ID: {mid}")
+    
+    if not merchant_details:
+        merchant_list = "• [No merchant/payment details found]"
+    else:
+        merchant_list = "\n".join(merchant_details)
+    
+    subject = "Request for Merchant and Transaction Details – Suspected Online Scam Activity – U/s 91 CrPC"
+    
+    body = f"""\
 Respected Sir/Madam,
 This communication is issued under the authority of Section 91 of the Criminal Procedure Code (CrPC), 1973, in connection with a suspected case of online financial fraud currently under preliminary inquiry.
-During our cyber surveillance and intelligence operations, it has come to light that fraudulent actors have been using your payment gateway services to receive funds from victims by posing as legitimate investment platforms or business schemes.
-Suspected Merchant / Payment Details:
 
- • Merchant ID / MID: [Insert MID or UPI ID or Payment URL]
+During our cyber surveillance and intelligence operations, it has come to light that fraudulent actors have been using your payment gateway services to receive funds from victims by posing as legitimate investment platforms or business schemes.
+
+Suspected Merchant / Payment Details:
+{merchant_list}
 
 Information Requested:
- Kindly provide the following details for the above-mentioned merchant/payment identifier:
+Kindly provide the following details for the above-mentioned merchant/payment identifier(s):
 ●	Registered Merchant Name
-
 ●	Merchant Business Name / Description
-
 ●	Mobile Number and Email ID Registered
-
 ●	Date of Account Creation
-
 ●	Bank Account(s) Linked to the Merchant Account
-
 ●	KYC Documents Submitted
-This information is essential for identifying the individuals or entities involved and for taking appropriate legal and financial action. We request you to treat this request as urgent and confidential, and kindly share the required details with the undersigned at the earliest.
-Please feel free to contact us for any clarifications or to coordinate securely regarding the transmission of sensitive data.
-Warm regards,
- Inspector of Police
- Email: nodel.aihackathon@gmail.com
- Phone: 9999999999
 
+This information is essential for identifying the individuals or entities involved and for taking appropriate legal and financial action. We request you to treat this request as urgent and confidential, and kindly share the required details with the undersigned at the earliest.
+
+Please feel free to contact us for any clarifications or to coordinate securely regarding the transmission of sensitive data.
+
+Warm regards,
+{profile.get('investigation_metadata', {}).get('investigating_officer', 'Inspector of Police')}
+{profile.get('investigation_metadata', {}).get('station_name', 'Cyber Crime Unit')}
+Email: {profile.get('investigation_metadata', {}).get('contact_email', 'nodel.aihackathon@gmail.com')}
+Phone: {profile.get('investigation_metadata', {}).get('contact_phone', '9999999999')}
 """
-    ),
-    "meta": (
-        "Request for Social Media Account Details and Login Metadata – Section 91 CrPC & 69(A) IT Act",
-        """\
+    return subject, body
+
+def generate_meta_email(profile):
+    """Generate Meta email with dynamic mobile numbers and social accounts"""
+    mobile_numbers = profile.get('platform_info', {}).get('mobile_numbers', [])
+    social_accounts = profile.get('platform_info', {}).get('social_accounts', [])
+    
+    if not mobile_numbers:
+        mobile_list = "• [No mobile numbers found]"
+    else:
+        mobile_list = "\n".join([f"• {num}" for num in mobile_numbers])
+    
+    # Add known social accounts information if available
+    social_info = ""
+    if social_accounts:
+        social_info = "\n\n3. Known Associated Social Media Accounts:\n"
+        for account in social_accounts:
+            social_info += f"• Mobile: {account.get('mobile_number', 'N/A')} | "
+            social_info += f"Platform: {account.get('platform', 'N/A')} | "
+            if account.get('handle'):
+                social_info += f"Handle: {account.get('handle')}"
+            elif account.get('profile_url'):
+                social_info += f"Profile: {account.get('profile_url')}"
+            social_info += "\n"
+    
+    subject = "Request for Social Media Account Details and Login Metadata – Section 91 CrPC & 69(A) IT Act"
+    
+    body = f"""\
 Respected Sir/Madam,
 This is an official request under Section 91 of the Criminal Procedure Code, 1973, pertaining to an ongoing investigation into an online scam involving fraudulent activity on Meta platforms.
+
 To aid the investigation, I request you to kindly provide the following information for the mobile numbers listed below:
-1. Instagram and Facebook Account Linkages:
-Please share all Instagram handles and Facebook profiles/pages linked to the mobile numbers:
 
+1. Mobile Numbers Under Investigation:
+{mobile_list}
 
- • [Mobile Number 1]
- • [Mobile Number 2]
-
-2. Account Access and Login Metadata:
+2. Instagram and Facebook Account Linkages:
+Please share all Instagram handles and Facebook profiles/pages linked to the above mobile numbers.
+{social_info}
+3. Account Access and Login Metadata:
 For each account linked to the above numbers, kindly provide:
 ●	Platform (Instagram / Facebook)
-
 ●	Handle / Profile URL
-
 ●	Date of access or login
-
 ●	IP Address
-
 ●	Device Type (OS & Browser/App)
-
 ●	Login Location (City, State)
 
 Please treat this request as urgent and confidential. The data may be shared securely with the undersigned via official communication channels.
-Warm regards,
- Inspector of Police
- [Police Station Name / Cyber Crime Unit]
- Email: nodel.aihackathon@gmail.com
- Phone: 9999999999
 
+Warm regards,
+{profile.get('investigation_metadata', {}).get('investigating_officer', 'Inspector of Police')}
+{profile.get('investigation_metadata', {}).get('station_name', 'Cyber Crime Unit')}
+Email: {profile.get('investigation_metadata', {}).get('contact_email', 'nodel.aihackathon@gmail.com')}
+Phone: {profile.get('investigation_metadata', {}).get('contact_phone', '9999999999')}
 """
-    )
-}
+    return subject, body
+
+# ─── EMAIL TEMPLATE GENERATOR ─────────────────────────────────────────────────
+def get_email_content(target_type, profile):
+    """Get email subject and body for a specific target type"""
+    generators = {
+        "dot": generate_dot_email,
+        "bank": generate_bank_email,
+        "payment": generate_payment_email,
+        "meta": generate_meta_email
+    }
+    
+    if target_type in generators:
+        return generators[target_type](profile)
+    else:
+        raise ValueError(f"Unknown target type: {target_type}")
 
 # ─── JSON HELPERS ──────────────────────────────────────────────────────────────
 def load_profile():
@@ -213,24 +285,24 @@ def save_profile(profile):
         json.dump(serializable_profile, f, indent=4, ensure_ascii=False)
 
 def mark_sent(profile, key):
-    profile[f"sent_to_{key}"] = True
+    if 'email_status' not in profile:
+        profile['email_status'] = {}
+    profile['email_status'][f"sent_to_{key}"] = True
     save_profile(profile)
 
-# ─── RENDER PLACEHOLDERS ──────────────────────────────────────────────────────
-def render(template: str, profile: dict) -> str:
-    ph_map = {
-        "Mobile Number 1": profile['platform_info']['mobile_number_registered'],
-        "Mobile Number 2": profile['platform_info']['mobile_number_registered'],
-        "Mobile Number 3": profile['platform_info']['mobile_number_registered'],
-        "Insert Account Number 1": profile['merchant_info']['account_number_1'] ,
-        "Insert Account Number 2": profile['merchant_info']['account_number_2'] ,
-        "Insert Bank Name": profile['merchant_info'].get('bank_name', ""),
-        "Insert IFSC Code": profile['merchant_info'].get('ifsc_code', ""),
-        "Insert MID or UPI ID or Payment URL": profile['merchant_info'].get('merchant_id', "")
-    }
-    for k, v in ph_map.items():
-        template = template.replace(f"[{k}]", v)
-    return template
+def is_sent(profile, key):
+    return profile.get('email_status', {}).get(f"sent_to_{key}", False)
+
+def save_message_id(profile, key, message_id):
+    if 'email_status' not in profile:
+        profile['email_status'] = {}
+    if 'message_ids' not in profile['email_status']:
+        profile['email_status']['message_ids'] = {}
+    profile['email_status']['message_ids'][key] = message_id
+    save_profile(profile)
+
+def get_message_id(profile, key):
+    return profile.get('email_status', {}).get('message_ids', {}).get(key)
 
 # ─── EMAIL SENDING ─────────────────────────────────────────────────────────────
 def send_email(subject: str, body: str, recipient: str, in_reply_to: str = None) -> str:
@@ -338,25 +410,92 @@ def fetch_all_replies(since: datetime):
     mail.logout()
     return results
 
+# ─── VALIDATION HELPERS ────────────────────────────────────────────────────────
+def validate_profile_data(profile):
+    """Validate that profile has required data for each target type"""
+    warnings = []
+    
+    # Check DOT requirements
+    mobile_numbers = profile.get('platform_info', {}).get('mobile_numbers', [])
+    if not mobile_numbers:
+        warnings.append("DOT: No mobile numbers found in platform_info.mobile_numbers")
+    
+    # Check Bank requirements
+    bank_accounts = profile.get('merchant_info', {}).get('bank_accounts', [])
+    if not bank_accounts:
+        warnings.append("BANK: No bank accounts found in merchant_info.bank_accounts")
+    
+    # Check Payment requirements
+    payment_gateways = profile.get('merchant_info', {}).get('payment_gateways', [])
+    merchant_ids = profile.get('merchant_info', {}).get('merchant_ids', [])
+    if not payment_gateways and not merchant_ids:
+        warnings.append("PAYMENT: No payment gateway info found in merchant_info")
+    
+    # Check Meta requirements (same as DOT)
+    if not mobile_numbers:
+        warnings.append("META: No mobile numbers found for social media investigation")
+    
+    if warnings:
+        print("[WARNING] Profile validation issues:")
+        for warning in warnings:
+            print(f"  - {warning}")
+    
+    return len(warnings) == 0
+
 # ─── MAIN WORKFLOW ─────────────────────────────────────────────────────────────
 def run():
-    profile    = load_profile()
+    profile = load_profile()
+    
+    # Validate profile data
+    validate_profile_data(profile)
+    
     start_time = datetime.now()
-    send_times = { key: start_time for key in TARGETS }
-    replied    = { key: False for key in TARGETS }
+    send_times = {}
+    replied = {}
+    
+    # Determine which targets to send emails to based on available data
+    available_targets = []
+    
+    # Check each target type
+    if profile.get('platform_info', {}).get('mobile_numbers'):
+        available_targets.extend(['dot', 'meta'])
+    
+    if profile.get('merchant_info', {}).get('bank_accounts'):
+        available_targets.append('bank')
+    
+    payment_gateways = profile.get('merchant_info', {}).get('payment_gateways', [])
+    merchant_ids = profile.get('merchant_info', {}).get('merchant_ids', [])
+    if payment_gateways or merchant_ids:
+        available_targets.append('payment')
+    
+    print(f"[DEBUG] Available targets based on data: {available_targets}")
+    
+    # Initialize tracking for available targets
+    for target in available_targets:
+        send_times[target] = start_time
+        replied[target] = False
 
-    # Send all emails
-    for key, (subject, tpl) in TARGETS.items():
-        if not profile.get(f"sent_to_{key}", False):
-            recipient = EMAIL_TARGETS[key]
-            msg_id = send_email(subject, render(tpl, profile), recipient)
-            send_times[key] = datetime.now()
-            profile[f"sent_to_{key}"] = True
-            profile[f"message_id_{key}"] = msg_id
-            save_profile(profile)
+    # Send all emails for available targets
+    for target in available_targets:
+        if not is_sent(profile, target):
+            try:
+                subject, body = get_email_content(target, profile)
+                recipient = EMAIL_TARGETS[target]
+                msg_id = send_email(subject, body, recipient)
+                send_times[target] = datetime.now()
+                mark_sent(profile, target)
+                save_message_id(profile, target, msg_id)
+                print(f"[DEBUG] Sent email to {target}: {recipient}")
+            except Exception as e:
+                print(f"[ERROR] Failed to send email to {target}: {e}")
+                continue
+
+    if not available_targets:
+        print("[ERROR] No valid targets found. Please check your profile data.")
+        return
 
     # Poll for replies
-    deadline      = start_time + timedelta(seconds=TIMEOUT)
+    deadline = start_time + timedelta(seconds=TIMEOUT)
     next_reminder = start_time + timedelta(seconds=REMINDER_INTERVAL)
 
     while datetime.now() < deadline and not all(replied.values()):
@@ -364,8 +503,8 @@ def run():
         all_replies = fetch_all_replies(start_time)
         
         for key, reply_data in all_replies.items():
-            if replied[key]:
-                print(f"[DEBUG] {key} already replied, skipping")
+            if key not in replied or replied[key]:
+                print(f"[DEBUG] {key} not in targets or already replied, skipping")
                 continue
                 
             body = reply_data['body']
@@ -384,14 +523,17 @@ def run():
         if now >= next_reminder:
             for key, done in replied.items():
                 if not done:
-                    subject, tpl = TARGETS[key]
-                    orig_msg_id = profile.get(f"message_id_{key}")
-                    threaded_subject = f"Re: {subject}"
-                    reminder_body = render(tpl, profile) + "\n\n**This is a gentle reminder to provide the requested data**"
-                    recipient = EMAIL_TARGETS[key]
+                    try:
+                        subject, body = get_email_content(key, profile)
+                        orig_msg_id = get_message_id(profile, key)
+                        threaded_subject = f"Re: {subject}"
+                        reminder_body = body + "\n\n**This is a gentle reminder to provide the requested data**"
+                        recipient = EMAIL_TARGETS[key]
 
-                    send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
-                    print(f"[DEBUG] run: sent threaded reminder for {key} at {now.isoformat()}")
+                        send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
+                        print(f"[DEBUG] run: sent threaded reminder for {key} at {now.isoformat()}")
+                    except Exception as e:
+                        print(f"[ERROR] Failed to send reminder to {key}: {e}")
             next_reminder += timedelta(seconds=REMINDER_INTERVAL)
 
         # Wait before next poll
@@ -400,13 +542,16 @@ def run():
     # Send final reminders for unreplied emails
     for key, done in replied.items():
         if not done:
-            subject, tpl = TARGETS[key]
-            recipient = EMAIL_TARGETS[key]
-            orig_msg_id = profile.get(f"message_id_{key}")
-            threaded_subject = f"Re: {subject}"
-            reminder_body = render(tpl, profile) + "\n\n**This is final reminder please provide the requested data**"
-            send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
-            print(f"[DEBUG] Sent final reminder for {key}")
+            try:
+                subject, body = get_email_content(key, profile)
+                recipient = EMAIL_TARGETS[key]
+                orig_msg_id = get_message_id(profile, key)
+                threaded_subject = f"Re: {subject}"
+                reminder_body = body + "\n\n**This is final reminder please provide the requested data**"
+                send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
+                print(f"[DEBUG] Sent final reminder for {key}")
+            except Exception as e:
+                print(f"[ERROR] Failed to send final reminder to {key}: {e}")
 
     print(f"[DEBUG] Final status: {replied}")
 

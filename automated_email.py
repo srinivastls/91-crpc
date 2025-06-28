@@ -226,21 +226,21 @@ def render(template: str, profile: dict) -> str:
     return template
 
 # ─── EMAIL SENDING ─────────────────────────────────────────────────────────────
-def send_email(subject: str, body: str, in_reply_to: str = None) -> str:
-    print(f"[DEBUG] Sending email: subject='{subject}'")
+def send_email(subject: str, body: str, recipient: str, in_reply_to: str = None) -> str:
+    print(f"[DEBUG] Sending email to {recipient}: subject='{subject}'")
     msg = EmailMessage()
     msg['From']    = GMAIL_USER
-    msg['To']      = "srinutdp1059@gmail.com"
+    msg['To']      = recipient
     msg['Subject'] = subject
     msg.set_content(body)
     if in_reply_to:
-            msg['In-Reply-To'] = in_reply_to
-            msg['References']  = in_reply_to
+        msg['In-Reply-To'] = in_reply_to
+        msg['References']  = in_reply_to
     with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
         smtp.login(GMAIL_USER, GMAIL_PASS)
         smtp.send_message(msg)
-    print(f"[DEBUG] Email sent: subject='{subject}'")
     return msg['Message-ID']
+
 
 # ─── IMAP FETCH & ATTACHMENTS ──────────────────────────────────────────────────
 def fetch_all_replies(since: datetime):
@@ -308,36 +308,9 @@ def fetch_all_replies(since: datetime):
     mail.logout()
     return results
 
-# ─── PARSERS ───────────────────────────────────────────────────────────────────
-def parse_xlsx(path: str):
-    print(f"[DEBUG] parse_xlsx: reading file {path}")
-    try:
-        # Try different engines and handle various Excel formats
-        if path.lower().endswith('.csv'):
-            df = pd.read_csv(path)
-        else:
-            df = pd.read_excel(path, engine='openpyxl')
-        records = df.to_dict(orient='records')
-        print(f"[DEBUG] parse_xlsx: extracted {len(records)} records from {path}")
-        return records
-    except Exception as e:
-        print(f"[ERROR] Failed to parse {path}: {e}")
-        return []
 
-def parse_body(key: str, body: str):
-    out = {}
-    if key == 'dot':
-        m_email = re.search(r"Email ID\s*:\s*([\w\.-]+@[\w\.-]+)", body)
-        if m_email: out['culprit_email'] = m_email.group(1).strip()
-        m_phone = re.search(r"Phone Number\s*:\s*(\+?\d[\d\s-]+)", body)
-        if m_phone: out['culprit_phone'] = m_phone.group(1).strip()
-    elif key == 'bank':
-        m_name = re.search(r"Account Holder's Full Name\s*:\s*(.+)", body)
-        if m_name: out['account_holder_full_name'] = m_name.group(1).strip()
-    elif key == 'payment':
-        m_merchant = re.search(r"Registered Merchant Name\s*:\s*(.+)", body)
-        if m_merchant: out['registered_merchant_name'] = m_merchant.group(1).strip()
-    return out
+
+
 
 # ─── MAIN WORKFLOW ─────────────────────────────────────────────────────────────
 def run():
@@ -347,13 +320,28 @@ def run():
     replied    = { key: False for key in TARGETS }
 
     # Send all emails
-    for key,(subject,tpl) in TARGETS.items():
-        if not profile.get(f"sent_to_{key}" ,False):
-            msg_id = send_email(subject, render(tpl, profile))
+    # Send all emails
+    for key, (subject, tpl) in TARGETS.items():
+        if not profile.get(f"sent_to_{key}", False):
+
+            # Set recipient email based on key
+            if key == "dot":
+                recipient = "bhuvan.maddala@gmail.com"
+            elif key == "bank":
+                recipient = "lakshmisrinivas365@gmail.com"
+            elif key == "payment":
+                recipient = "saisumakar05082005@gmail.com"
+            elif key == "meta":
+                recipient = "bhuvan.maddala@gmail.com"
+            else:
+                recipient = "bhuvan.maddala@gmail.com"  # fallback
+            
+            msg_id = send_email(subject, render(tpl, profile), recipient)
+            send_times[key] = datetime.now()
             profile[f"sent_to_{key}"] = True
             profile[f"message_id_{key}"] = msg_id
-            
             save_profile(profile)
+
 
     # Poll for replies
     deadline      = start_time + timedelta(seconds=TIMEOUT)
@@ -365,6 +353,7 @@ def run():
         
         for key, reply_data in all_replies.items():
             if replied[key]:
+                print("replied[key] is True, skipping")
                 continue
                 
             body = reply_data['body']
@@ -375,80 +364,8 @@ def run():
             if not body and not files:
                 continue
 
-            # Parse the text reply if available
-            if body:
-                data = parse_body(key, body)
-                section = {
-                    'dot':     'platform_info',
-                    'bank':    'account_info',
-                    'payment': 'merchant_info',
-                    'meta':    'platform_info'
-                }[key]
-                profile.setdefault(section, {}).update(data)
 
-            # Parse any downloaded attachments
-            if files:
-                for fp in files:
-                    print(f"[DEBUG] run: parsing downloaded file: {fp}")
-                    try:
-                        df = pd.read_excel(fp)
-
-                        if key == 'dot':
-                            row = df.iloc[0]
-                            profile.setdefault('platform_info', {}).update({
-                                "phone_number": row.get("Phone Number"),
-                                "sim_holder_name": row.get("SIM Holder Name"),
-                                "id_proof": row.get("ID Proof"),
-                                "registered_address": row.get("Registered Address"),
-                                "activation_date": str(row.get("Date of Activation")),
-                                "service_provider": row.get("Service Provider"),
-                                "sim_retailer": row.get("SIM Retailer")
-                            })
-
-                        elif key == 'payment':
-                            row = df.iloc[0]
-                            profile.setdefault('merchant_info', {}).update({
-                                "upi_id": row.get("UPI ID"),
-                                "merchant_name": row.get("Merchant Name"),
-                                "bank": row.get("Bank"),
-                                "account_holder": row.get("Account Holder"),
-                                "registration_number": row.get("Registration No."),
-                                "business_address": row.get("Business Address"),
-                                "gstin": row.get("GSTIN")
-                            })
-
-                        elif key == 'bank':
-                            clean_df = df[['Field', 'Value']].dropna()
-                            bank_info = pd.Series(clean_df.Value.values, index=clean_df.Field).to_dict()
-                            transactions = {
-                                str(k.date() if isinstance(k, datetime) else k): v
-                                for k, v in bank_info.items()
-                                if isinstance(k, datetime)
-                            }
-                            bank_info_cleaned = {k: v for k, v in bank_info.items() if not isinstance(k, datetime)}
-                            profile['account_info'] = {**bank_info_cleaned, "Recent Transactions": transactions}
-
-                        elif key == 'meta':
-                            row = df.iloc[0]
-                            profile.setdefault('platform_info', {}).update({
-                                "instagram_handles": row.get("Instagram Handles"),
-                                "facebook_profiles": row.get("Facebook Pages / Profiles")
-                            })
-
-                    except Exception as e:
-                        print(f"[ERROR] Failed to parse attachment for {key}: {e}")
-            # Save updated profile after processing
-            save_profile(profile)
-
-            # Special follow‑up email for DOT
-            if key == 'dot' and body:
-                data = parse_body(key, body)
-                ce = data.get('culprit_email', '<not found>')
-                cp = data.get('culprit_phone', '<not found>')
-                send_email(
-                    "Culprit Contact Info from DOT",
-                    f"Email: {ce}\nPhone: {cp}"
-                )
+            
 
             replied[key] = True
 
@@ -461,20 +378,49 @@ def run():
                     orig_msg_id = profile.get(f"message_id_{key}")
                     threaded_subject = f"Re: {subject}"
                     reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
-                    send_email(threaded_subject, reminder_body, in_reply_to=orig_msg_id)
+
+                    # 👇 Add recipient logic based on key
+                    if key == "dot":
+                        recipient = "bhuvan.maddala@gmail.com"
+                    elif key == "bank":
+                        recipient = "lakshmisrinivas365@gmail.com"
+                    elif key == "payment":
+                        recipient = "saisumakar05082005@gmail.com"
+                    elif key == "meta":
+                        recipient = "bhuvan.maddala@gmail.com"
+                    else:
+                        recipient = "bhuvan.maddala@gmail.com"
+
+                    send_email(threaded_subject, reminder_body,recipient=recipient,in_reply_to=orig_msg_id)
                     print(f"[DEBUG] run: sent threaded reminder for {key} at {now.isoformat()}")
             next_reminder += timedelta(seconds=REMINDER_INTERVAL)
 
-        # 3) Wait before next poll
-        time.sleep(RETRY_INTERVAL)
+            # 3) Wait before next poll
+            time.sleep(RETRY_INTERVAL)
 
     # Send final reminders for unreplied emails
     for key,done in replied.items():
         if not done:
-            subject,tpl = TARGETS[key]
-            send_email(subject+" (Final Reminder)", render(tpl,profile)+"\n\n**Final Reminder: Awaiting your reply**")
+                subject, tpl = TARGETS[key]
+                # Match recipient again using key
+                if key == "dot":
+                    recipient = "bhuvan.maddala@gmail.com"
+                elif key == "bank":
+                    recipient = "lakshmisrinivas365@gmail.com"
+                elif key == "payment":
+                    recipient = "saisumakar05082005@gmail.com"
+                elif key == "meta":
+                    recipient = "bhuvan.maddala@gmail.com"
+                else:
+                    recipient = "bhuvan.maddala@gmail.com"
 
-    print(f"[DEBUG] Final status: {replied}")
+                orig_msg_id = profile.get(f"message_id_{key}")
+                threaded_subject = f"Re: {subject}"
+                reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
+                send_email(threaded_subject, reminder_body,recipient=recipient,in_reply_to=orig_msg_id)
+
+
+        print(f"[DEBUG] Final status: {replied}")
 
 if __name__ == '__main__':
     run()

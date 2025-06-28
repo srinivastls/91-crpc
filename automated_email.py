@@ -11,14 +11,21 @@ from datetime import datetime, timedelta
 from email import policy
 from email.parser import BytesParser
 from email.message import EmailMessage
+from datetime import date
+import numpy as np
 
 # ─── CONFIG ────────────────────────────────────────────────────────────────────
 GMAIL_USER     = "aiandhrapolice@gmail.com"
 GMAIL_PASS     = "tiwvmdauashsxfgz"
 JSON_PATH      = "scammer_profile.json"
+ATTACHMENTS_DIR = "attachments"
+os.makedirs(ATTACHMENTS_DIR, exist_ok=True)
 
-RETRY_INTERVAL = 300      # seconds between inbox checks
-TIMEOUT        = 3600     # seconds total wait before reminders
+# ─── CONFIG ────────────────────────────────────────────────────────────────────
+RETRY_INTERVAL    = 60      # seconds between inbox checks
+TIMEOUT           = 3600 # overall timeout before giving up
+REMINDER_INTERVAL = 60      # seconds between reminder rounds
+
 
 TARGETS = {
     "dot": (
@@ -73,9 +80,9 @@ Suspected Beneficiary Account Details:
 
 Request for Information under Section 91 CrPC:
 You are kindly requested to provide the following details for each of the above-mentioned accounts:
-1.	Account Holder’s Full Name
+1.	Account Holder's Full Name
 
-2.	Father’s Name
+2.	Father's Name
 
 3.	Registered Address as per KYC
 
@@ -132,7 +139,7 @@ Warm regards,
 """
     ),
     "meta": (
-        "Request for Social Media Account Details and Login Metadata – Section 91 CrPC & 69(A) IT Act",
+        "Follow-up Request for Culprit Contact Details",
         """\
 Respected Sir/Madam,
 This is an official request under Section 91 of the Criminal Procedure Code, 1973, pertaining to an ongoing investigation into an online scam involving fraudulent activity on Meta platforms.
@@ -171,12 +178,32 @@ Warm regards,
 
 # ─── JSON HELPERS ──────────────────────────────────────────────────────────────
 def load_profile():
+    print("[DEBUG] Loading profile from JSON_PATH")
     with open(JSON_PATH, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        profile = json.load(f)
+    print(f"[DEBUG] Profile loaded: keys={list(profile.keys())}")
+    return profile
+
+def make_json_serializable(obj):
+    if isinstance(obj, (datetime, pd.Timestamp)):
+        return obj.isoformat()
+    if isinstance(obj, (date, np.datetime64)):
+        return str(obj)
+    if isinstance(obj, (np.int64, np.int32, np.int16)):
+        return int(obj)
+    if isinstance(obj, (np.float64, np.float32)):
+        return float(obj)
+    if isinstance(obj, dict):
+        return {k: make_json_serializable(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [make_json_serializable(x) for x in obj]
+    return obj
 
 def save_profile(profile):
+    print("[DEBUG] Saving profile to JSON_PATH")
+    serializable_profile = make_json_serializable(profile)
     with open(JSON_PATH, 'w', encoding='utf-8') as f:
-        json.dump(profile, f, indent=4, ensure_ascii=False)
+        json.dump(serializable_profile, f, indent=4, ensure_ascii=False)
 
 def mark_sent(profile, key):
     profile[f"sent_to_{key}"] = True
@@ -199,60 +226,103 @@ def render(template: str, profile: dict) -> str:
     return template
 
 # ─── EMAIL SENDING ─────────────────────────────────────────────────────────────
-def send_email(subject: str, body: str):
+def send_email(subject: str, body: str, in_reply_to: str = None) -> str:
+    print(f"[DEBUG] Sending email: subject='{subject}'")
     msg = EmailMessage()
     msg['From']    = GMAIL_USER
-    msg['To']      = "bhuvan.maddala@gmail.com"
+    msg['To']      = "srinutdp1059@gmail.com"
     msg['Subject'] = subject
     msg.set_content(body)
+    if in_reply_to:
+            msg['In-Reply-To'] = in_reply_to
+            msg['References']  = in_reply_to
     with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
         smtp.login(GMAIL_USER, GMAIL_PASS)
         smtp.send_message(msg)
+    print(f"[DEBUG] Email sent: subject='{subject}'")
+    return msg['Message-ID']
 
 # ─── IMAP FETCH & ATTACHMENTS ──────────────────────────────────────────────────
-def fetch_reply(since: datetime, original_subject: str):
-    subj_ascii = original_subject.encode('ascii', 'ignore').decode('ascii')
+def fetch_all_replies(since: datetime):
+    """Fetch all replies and return a dictionary keyed by target type"""
     mail = imaplib.IMAP4_SSL('imap.gmail.com')
     mail.login(GMAIL_USER, GMAIL_PASS)
     mail.select('INBOX')
+
     date_str = since.strftime('%d-%b-%Y')
+    # Fetch all unread messages since the date
+    typ, data = mail.search(None, 'UNSEEN', 'SINCE', date_str)
+    msg_nums = data[0].split() if data and data[0] else []
+    print(f"[DEBUG] fetch_all_replies: {len(msg_nums)} new unread emails since {date_str}")
 
-    try:
-        typ, data = mail.search(
-            None,
-            'SINCE', date_str,
-            'HEADER', 'Subject', f"Re: {subj_ascii}"
-        )
-    except imaplib.IMAP4.error:
-        return None, []
-
-    for num in data[0].split():
+    results = {}
+    
+    for num in msg_nums:
         typ, msg_data = mail.fetch(num, '(RFC822)')
         msg = BytesParser(policy=policy.default).parsebytes(msg_data[0][1])
+        subj = msg.get('Subject', '')
+        print(f"[DEBUG] Processing email with subject: {subj}")
 
-        body = "".join(
-            part.get_content()
-            for part in msg.walk()
-            if part.get_content_type() == 'text/plain'
-        )
+        # Determine which target this reply belongs to
+        target_key = None
+        for key, (original_subject, _) in TARGETS.items():
+            if f"Re: {original_subject}" in subj or original_subject in subj:
+                target_key = key
+                break
+        
+        if target_key is None:
+            print(f"[DEBUG] Skipping unrelated email: {subj}")
+            continue
 
-        files = []
+        print(f"[DEBUG] Email matched target: {target_key}")
+        
+        # Initialize result for this target if not exists
+        if target_key not in results:
+            results[target_key] = {'body': None, 'attachments': []}
+
+        # Extract body text
+        body_text = ""
+        for part in msg.walk():
+            if part.get_content_type() == 'text/plain':
+                body_text += part.get_content()
+        
+        if body_text and results[target_key]['body'] is None:
+            results[target_key]['body'] = body_text
+
+        # Download attachments
         for att in msg.iter_attachments():
-            fn = att.get_filename() or ""
-            if fn.lower().endswith('.xlsx'):
-                tmp = tempfile.NamedTemporaryFile(delete=False, suffix='.xlsx')
-                tmp.write(att.get_content())
-                tmp.close()
-                files.append(tmp.name)
+            fn = att.get_filename() or f"{target_key}_{num}.xlsx"
+            if fn.lower().endswith(('.xlsx', '.xls', '.csv')):
+                # Create unique filename with target key prefix
+                unique_fn = f"{target_key}_{fn}"
+                save_path = os.path.join(ATTACHMENTS_DIR, unique_fn)
+                with open(save_path, 'wb') as fp:
+                    fp.write(att.get_content())
+                print(f"[DEBUG] Saved attachment for {target_key}: {save_path}")
+                results[target_key]['attachments'].append(save_path)
 
-        return body, files
+        # Mark as read
+        mail.store(num, '+FLAGS', '\\Seen')
 
-    return None, []
+    mail.close()
+    mail.logout()
+    return results
 
 # ─── PARSERS ───────────────────────────────────────────────────────────────────
 def parse_xlsx(path: str):
-    df = pd.read_excel(path, engine='openpyxl')
-    return df.to_dict(orient='records')
+    print(f"[DEBUG] parse_xlsx: reading file {path}")
+    try:
+        # Try different engines and handle various Excel formats
+        if path.lower().endswith('.csv'):
+            df = pd.read_csv(path)
+        else:
+            df = pd.read_excel(path, engine='openpyxl')
+        records = df.to_dict(orient='records')
+        print(f"[DEBUG] parse_xlsx: extracted {len(records)} records from {path}")
+        return records
+    except Exception as e:
+        print(f"[ERROR] Failed to parse {path}: {e}")
+        return []
 
 def parse_body(key: str, body: str):
     out = {}
@@ -262,7 +332,7 @@ def parse_body(key: str, body: str):
         m_phone = re.search(r"Phone Number\s*:\s*(\+?\d[\d\s-]+)", body)
         if m_phone: out['culprit_phone'] = m_phone.group(1).strip()
     elif key == 'bank':
-        m_name = re.search(r"Account Holder’s Full Name\s*:\s*(.+)", body)
+        m_name = re.search(r"Account Holder's Full Name\s*:\s*(.+)", body)
         if m_name: out['account_holder_full_name'] = m_name.group(1).strip()
     elif key == 'payment':
         m_merchant = re.search(r"Registered Merchant Name\s*:\s*(.+)", body)
@@ -276,54 +346,135 @@ def run():
     send_times = { key: start_time for key in TARGETS }
     replied    = { key: False for key in TARGETS }
 
-    # Send all emails immediately
-    for key, (subject, tpl) in TARGETS.items():
-        if not profile.get(f"sent_to_{key}", False):
-            send_email(subject, render(tpl, profile))
-            mark_sent(profile, key)
-
-    # Poll for replies up to TIMEOUT
-    deadline = start_time + timedelta(seconds=TIMEOUT)
-    while datetime.now() < deadline and not all(replied.values()):
-        for key, (subject, _) in TARGETS.items():
-            if replied[key]:
-                continue
-            body, files = fetch_reply(send_times[key], subject)
-            if not body:
-                continue
-
-            data = parse_body(key, body)
-            section = {
-                'dot':     'platform_info',
-                'bank':    'account_info',
-                'payment': 'merchant_info',
-                'meta':    'platform_info'
-            }[key]
-            profile[section].update(data)
-
-            if files:
-                records = []
-                for fp in files:
-                    records += parse_xlsx(fp)
-                    os.unlink(fp)
-                profile[f"{section}_attachments"] = records
-
+    # Send all emails
+    for key,(subject,tpl) in TARGETS.items():
+        if not profile.get(f"sent_to_{key}" ,False):
+            msg_id = send_email(subject, render(tpl, profile))
+            profile[f"sent_to_{key}"] = True
+            profile[f"message_id_{key}"] = msg_id
+            
             save_profile(profile)
 
-            if key == 'dot':
-                ce = data.get('culprit_email','<not found>')
-                cp = data.get('culprit_phone','<not found>')
-                send_email("Culprit Contact Info from DOT", f"Email: {ce}\nPhone: {cp}")
+    # Poll for replies
+    deadline      = start_time + timedelta(seconds=TIMEOUT)
+    next_reminder = start_time + timedelta(seconds=REMINDER_INTERVAL)
+
+    while datetime.now() < deadline and not all(replied.values()):
+        # Check for all replies at once
+        all_replies = fetch_all_replies(start_time)
+        
+        for key, reply_data in all_replies.items():
+            if replied[key]:
+                continue
+                
+            body = reply_data['body']
+            files = reply_data['attachments']
+            
+            print(f"[DEBUG] run: key={key}, body={'yes' if body else 'no'}, files={len(files)} attachments")
+
+            if not body and not files:
+                continue
+
+            # Parse the text reply if available
+            if body:
+                data = parse_body(key, body)
+                section = {
+                    'dot':     'platform_info',
+                    'bank':    'account_info',
+                    'payment': 'merchant_info',
+                    'meta':    'platform_info'
+                }[key]
+                profile.setdefault(section, {}).update(data)
+
+            # Parse any downloaded attachments
+            if files:
+                for fp in files:
+                    print(f"[DEBUG] run: parsing downloaded file: {fp}")
+                    try:
+                        df = pd.read_excel(fp)
+
+                        if key == 'dot':
+                            row = df.iloc[0]
+                            profile.setdefault('platform_info', {}).update({
+                                "phone_number": row.get("Phone Number"),
+                                "sim_holder_name": row.get("SIM Holder Name"),
+                                "id_proof": row.get("ID Proof"),
+                                "registered_address": row.get("Registered Address"),
+                                "activation_date": str(row.get("Date of Activation")),
+                                "service_provider": row.get("Service Provider"),
+                                "sim_retailer": row.get("SIM Retailer")
+                            })
+
+                        elif key == 'payment':
+                            row = df.iloc[0]
+                            profile.setdefault('merchant_info', {}).update({
+                                "upi_id": row.get("UPI ID"),
+                                "merchant_name": row.get("Merchant Name"),
+                                "bank": row.get("Bank"),
+                                "account_holder": row.get("Account Holder"),
+                                "registration_number": row.get("Registration No."),
+                                "business_address": row.get("Business Address"),
+                                "gstin": row.get("GSTIN")
+                            })
+
+                        elif key == 'bank':
+                            clean_df = df[['Field', 'Value']].dropna()
+                            bank_info = pd.Series(clean_df.Value.values, index=clean_df.Field).to_dict()
+                            transactions = {
+                                str(k.date() if isinstance(k, datetime) else k): v
+                                for k, v in bank_info.items()
+                                if isinstance(k, datetime)
+                            }
+                            bank_info_cleaned = {k: v for k, v in bank_info.items() if not isinstance(k, datetime)}
+                            profile['account_info'] = {**bank_info_cleaned, "Recent Transactions": transactions}
+
+                        elif key == 'meta':
+                            row = df.iloc[0]
+                            profile.setdefault('platform_info', {}).update({
+                                "instagram_handles": row.get("Instagram Handles"),
+                                "facebook_profiles": row.get("Facebook Pages / Profiles")
+                            })
+
+                    except Exception as e:
+                        print(f"[ERROR] Failed to parse attachment for {key}: {e}")
+            # Save updated profile after processing
+            save_profile(profile)
+
+            # Special follow‑up email for DOT
+            if key == 'dot' and body:
+                data = parse_body(key, body)
+                ce = data.get('culprit_email', '<not found>')
+                cp = data.get('culprit_phone', '<not found>')
+                send_email(
+                    "Culprit Contact Info from DOT",
+                    f"Email: {ce}\nPhone: {cp}"
+                )
 
             replied[key] = True
 
+        # 2) Periodic threaded reminders
+        now = datetime.now()
+        if now >= next_reminder:
+            for key, done in replied.items():
+                if not done:
+                    subject, tpl = TARGETS[key]
+                    orig_msg_id = profile.get(f"message_id_{key}")
+                    threaded_subject = f"Re: {subject}"
+                    reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
+                    send_email(threaded_subject, reminder_body, in_reply_to=orig_msg_id)
+                    print(f"[DEBUG] run: sent threaded reminder for {key} at {now.isoformat()}")
+            next_reminder += timedelta(seconds=REMINDER_INTERVAL)
+
+        # 3) Wait before next poll
         time.sleep(RETRY_INTERVAL)
 
-    # Send reminders for any not replied
-    for key, done in replied.items():
+    # Send final reminders for unreplied emails
+    for key,done in replied.items():
         if not done:
-            subject, tpl = TARGETS[key]
-            send_email(subject + " (Reminder)", render(tpl, profile) + "\n\n*Reminder: Awaiting your reply*")
+            subject,tpl = TARGETS[key]
+            send_email(subject+" (Final Reminder)", render(tpl,profile)+"\n\n**Final Reminder: Awaiting your reply**")
 
-if __name__ == "__main__":
+    print(f"[DEBUG] Final status: {replied}")
+
+if __name__ == '__main__':
     run()

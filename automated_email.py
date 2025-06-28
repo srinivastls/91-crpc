@@ -146,7 +146,7 @@ Warm regards,
 """
     ),
     "meta": (
-        "Follow-up Request for Culprit Contact Details",
+        "Request for Social Media Account Details and Login Metadata – Section 91 CrPC & 69(A) IT Act",
         """\
 Respected Sir/Madam,
 This is an official request under Section 91 of the Criminal Procedure Code, 1973, pertaining to an ongoing investigation into an online scam involving fraudulent activity on Meta platforms.
@@ -387,7 +387,7 @@ def run():
                     subject, tpl = TARGETS[key]
                     orig_msg_id = profile.get(f"message_id_{key}")
                     threaded_subject = f"Re: {subject}"
-                    reminder_body = render(tpl, profile) + "\n\n**Reminder: Awaiting your reply**"
+                    reminder_body = render(tpl, profile) + "\n\n**This is a gentle reminder to provide the requested data**"
                     recipient = EMAIL_TARGETS[key]
 
                     send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
@@ -404,7 +404,7 @@ def run():
             recipient = EMAIL_TARGETS[key]
             orig_msg_id = profile.get(f"message_id_{key}")
             threaded_subject = f"Re: {subject}"
-            reminder_body = render(tpl, profile) + "\n\n**Final Reminder: Awaiting your reply**"
+            reminder_body = render(tpl, profile) + "\n\n**This is final reminder please provide the requested data**"
             send_email(threaded_subject, reminder_body, recipient=recipient, in_reply_to=orig_msg_id)
             print(f"[DEBUG] Sent final reminder for {key}")
 

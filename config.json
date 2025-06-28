@@ -1,0 +1,11 @@
+{
+  "email_targets": {
+    "dot":     "bhuvan.maddala@gmail.com",
+    "bank":    "lakshmisrinivas365@gmail.com",
+    "payment": "saisumakar05082005@gmail.com",
+    "meta":    "sumakar5005@gmail.com"
+  },
+  "retry_interval":    30,
+  "timeout":           3600,
+  "reminder_interval": 120
+}

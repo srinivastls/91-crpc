@@ -1,0 +1,18 @@
+{
+  "group_name": "Online Opportunities Group",
+  "group_id": "opp_12345",
+  "total_members": 150,
+  "created_date": "2024-01-01",
+  "group_type": "public",
+  "description": "Group for sharing online earning opportunities and job leads",
+  "admin": "User1",
+  "moderators": ["User2", "User3"],
+  "rules": [
+    "No spam or irrelevant content",
+    "Be respectful to other members",
+    "Share only legitimate opportunities"
+  ],
+  "tags": ["online-earning", "jobs", "opportunities", "work-from-home"],
+  "activity_level": "high",
+  "last_activity": "2024-01-15T11:00:40Z"
+} 

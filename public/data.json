@@ -1,0 +1,850 @@
+[
+  {
+    "scammer_profile": {
+      "case_id": "FIR/2024/INV/001",
+      "investigation_date": "2024-03-15",
+      "status": "under_investigation",
+      
+      "telecom": {
+        "primary_phone": {
+          "phone_number": "+91-9876543210",
+          "sim_holder_name": "Rajesh Kumar Sharma",
+          "id_proof": {
+            "type": "aadhaar",
+            "number": "1234-5678-9012",
+            "verified": false
+          },
+          "registered_address": {
+            "street": "Plot 123, Sector 15",
+            "city": "Gurgaon",
+            "state": "Haryana",
+            "pincode": "122001",
+            "country": "India"
+          },
+          "date_of_activation": "2023-11-20",
+          "service_provider": "jio",
+          "sim_retailer": {
+            "name": "Mobile World",
+            "location": "Cyber City, Gurgaon",
+            "retailer_id": "JIO-GGN-789"
+          },
+          "porting_info": {
+            "previous_operator": "airtel",
+            "porting_date": "2023-11-18",
+            "porting_request_id": "PORT-AIR-JIO-20231118-001"
+          },
+          "imei": ["861234567890123", "861234567890124"],
+          "sim_last_used_area": {
+            "location": "Delhi NCR",
+            "timestamp": "2024-03-14T18:30:00Z",
+            "tower_id": "DL-SEC15-001"
+          }
+        },
+        "multisim_check": [
+          {
+            "phone_number": "+91-8765432109",
+            "sim_holder_name": "Rajesh Kumar Sharma",
+            "service_provider": "airtel",
+            "status": "active",
+            "registration_date": "2023-08-10"
+          },
+          {
+            "phone_number": "+91-7654321098",
+            "sim_holder_name": "R K Sharma",
+            "service_provider": "vi",
+            "status": "inactive",
+            "registration_date": "2023-09-25"
+          }
+        ]
+      },
+
+      "banking": {
+        "primary_account": {
+          "account_holder_name": "Rajesh Kumar Sharma",
+          "father_name": "Suresh Kumar Sharma",
+          "account_number": "11223344556677",
+          "phone_number": "+91-9876543210",
+          "email_id": "rajesh.sharma123@gmail.com",
+          "date_of_account_creation": "2023-10-05",
+          "mode_of_creation": "online",
+          "kyc_bank": "HDFC Bank",
+          "ifsc": "HDFC0001234",
+          "branch_details": {
+            "name": "Cyber City Branch",
+            "address": "DLF Cyber City, Gurgaon",
+            "code": "1234"
+          }
+        },
+        "transactions": [
+          {
+            "date": "2024-03-10",
+            "transaction_id": "TXN240310001",
+            "type": "credit",
+            "amount": 50000,
+            "direction": "to",
+            "counterparty": "Investment Victim - Priya Singh",
+            "upi_bank_ref": "UPI-HDFC-240310-001",
+            "status": "success"
+          },
+          {
+            "date": "2024-03-12",
+            "transaction_id": "TXN240312002",
+            "type": "debit",
+            "amount": 45000,
+            "direction": "from",
+            "counterparty": "Cash Withdrawal",
+            "upi_bank_ref": "",
+            "status": "success"
+          }
+        ],
+        "cross_linked_accounts": [
+          {
+            "account_number": "99887766554433",
+            "bank_name": "SBI",
+            "ifsc": "SBIN0001234",
+            "relationship": "same_phone"
+          }
+        ],
+        "frozen_accounts": [
+          {
+            "account_number": "11223344556677",
+            "bank_name": "HDFC Bank",
+            "freeze_date": "2024-03-14",
+            "freeze_reason": "Suspected fraudulent activity",
+            "status": "frozen"
+          }
+        ]
+      },
+
+      "upi_merchant": {
+        "primary_merchant": {
+          "upi_id": "rajeshtrading@paytm",
+          "merchant_name": "Rajesh Trading Co.",
+          "bank": "HDFC Bank",
+          "account_holder": "Rajesh Kumar Sharma",
+          "registration_no": "MERCH-2023-001234",
+          "business_address": {
+            "street": "Shop 45, Market Complex",
+            "city": "Gurgaon",
+            "state": "Haryana",
+            "pincode": "122001"
+          },
+          "gstin": "06ABCDE1234F1Z5"
+        },
+        "multiple_upi_services": [
+          {
+            "upi_id": "9876543210@phonepe",
+            "service_provider": "phonepe",
+            "registration_date": "2023-11-25",
+            "status": "active"
+          },
+          {
+            "upi_id": "rajesh.investments@googlepay",
+            "service_provider": "googlepay",
+            "registration_date": "2023-12-01",
+            "status": "suspended"
+          }
+        ],
+        "transactions": [
+          {
+            "time": "2024-03-10T14:30:00Z",
+            "amount": 50000,
+            "direction": "incoming",
+            "processed_by": "paytm",
+            "transaction_ref": "PTM-240310-001",
+            "status": "success"
+          }
+        ]
+      },
+
+      "social_media": {
+        "meta_platforms": {
+          "phone_number": "+91-9876543210",
+          "instagram_handles": [
+            {
+              "username": "rajesh_investments_guru",
+              "profile_id": "IG-1234567890",
+              "creation_date": "2023-11-01",
+              "status": "suspended"
+            }
+          ],
+          "facebook_profiles": [
+            {
+              "profile_name": "Rajesh Kumar - Investment Expert",
+              "profile_id": "FB-9876543210",
+              "profile_url": "facebook.com/rajesh.investment.expert",
+              "creation_date": "2023-10-15",
+              "status": "active"
+            }
+          ],
+          "facebook_pages": [
+            {
+              "page_name": "Quick Money Investment Scheme",
+              "page_id": "PAGE-123456789",
+              "category": "Financial Service",
+              "creation_date": "2023-11-10",
+              "admin_details": "Rajesh Kumar Sharma"
+            }
+          ]
+        },
+        "activity_logs": [
+          {
+            "linked_phone_number": "+91-9876543210",
+            "platform": "facebook",
+            "date": "2024-03-13",
+            "ip_address": "103.47.68.234",
+            "device": {
+              "type": "mobile",
+              "os": "Android 12",
+              "browser": "Chrome Mobile",
+              "device_id": "DEV-AND-123456"
+            },
+            "location": {
+              "city": "Gurgaon",
+              "state": "Haryana",
+              "country": "India",
+              "coordinates": {
+                "latitude": 28.4595,
+                "longitude": 77.0266
+              }
+            },
+            "social_media_handle": "rajesh.investment.expert",
+            "activity_type": "post"
+          }
+        ],
+        "linked_profiles": [
+          {
+            "platform": "telegram",
+            "username": "@rajesh_crypto_expert",
+            "connection_type": "same_phone",
+            "verification_status": "unverified"
+          }
+        ]
+      },
+
+      "additional_info": {
+        "modus_operandi": "Investment fraud targeting middle-class individuals through social media with promises of high returns",
+        "fraud_type": "investment",
+        "estimated_loss_amount": 2500000,
+        "victim_count": 15,
+        "investigation_officer": "Inspector Amit Verma",
+        "case_status": "open",
+        "related_cases": ["FIR/2024/INV/002", "FIR/2023/INV/045"],
+        "notes": "Primary suspect in cryptocurrency investment scam. Multiple fake testimonials posted on social media."
+      }
+    }
+  },
+  {
+    "scammer_profile": {
+      "case_id": "FIR/2024/ROM/003",
+      "investigation_date": "2024-02-28",
+      "status": "active",
+      
+      "telecom": {
+        "primary_phone": {
+          "phone_number": "+91-8901234567",
+          "sim_holder_name": "Anjali Mehta",
+          "id_proof": {
+            "type": "pan",
+            "number": "ABCDE1234F",
+            "verified": false
+          },
+          "registered_address": {
+            "street": "Flat 203, Sunrise Apartments",
+            "city": "Mumbai",
+            "state": "Maharashtra",
+            "pincode": "400001",
+            "country": "India"
+          },
+          "date_of_activation": "2024-01-15",
+          "service_provider": "airtel",
+          "sim_retailer": {
+            "name": "Airtel Store",
+            "location": "Colaba, Mumbai",
+            "retailer_id": "AIR-MUM-456"
+          },
+          "porting_info": {
+            "previous_operator": "vi",
+            "porting_date": "2024-01-13",
+            "porting_request_id": "PORT-VI-AIR-20240113-002"
+          },
+          "imei": ["862345678901234"],
+          "sim_last_used_area": {
+            "location": "Mumbai Central",
+            "timestamp": "2024-02-27T20:45:00Z",
+            "tower_id": "MUM-COL-002"
+          }
+        },
+        "multisim_check": [
+          {
+            "phone_number": "+91-7890123456",
+            "sim_holder_name": "Anjali M",
+            "service_provider": "jio",
+            "status": "active",
+            "registration_date": "2024-01-20"
+          }
+        ]
+      },
+
+      "banking": {
+        "primary_account": {
+          "account_holder_name": "Anjali Mehta",
+          "father_name": "Ramesh Mehta",
+          "account_number": "22334455667788",
+          "phone_number": "+91-8901234567",
+          "email_id": "anjali.mehta456@yahoo.com",
+          "date_of_account_creation": "2024-01-10",
+          "mode_of_creation": "branch",
+          "kyc_bank": "ICICI Bank",
+          "ifsc": "ICIC0002345",
+          "branch_details": {
+            "name": "Colaba Branch",
+            "address": "Colaba Causeway, Mumbai",
+            "code": "2345"
+          }
+        },
+        "transactions": [
+          {
+            "date": "2024-02-20",
+            "transaction_id": "TXN240220003",
+            "type": "credit",
+            "amount": 75000,
+            "direction": "to",
+            "counterparty": "Romance Scam Victim - Sunil Joshi",
+            "upi_bank_ref": "UPI-ICICI-240220-003",
+            "status": "success"
+          },
+          {
+            "date": "2024-02-25",
+            "transaction_id": "TXN240225004",
+            "type": "credit",
+            "amount": 125000,
+            "direction": "to",
+            "counterparty": "Romance Scam Victim - Deepak Patel",
+            "upi_bank_ref": "UPI-ICICI-240225-004",
+            "status": "success"
+          }
+        ],
+        "cross_linked_accounts": [],
+        "frozen_accounts": []
+      },
+
+      "upi_merchant": {
+        "primary_merchant": {
+          "upi_id": "",
+          "merchant_name": "",
+          "bank": "",
+          "account_holder": "",
+          "registration_no": "",
+          "business_address": {
+            "street": "",
+            "city": "",
+            "state": "",
+            "pincode": ""
+          },
+          "gstin": ""
+        },
+        "multiple_upi_services": [
+          {
+            "upi_id": "8901234567@paytm",
+            "service_provider": "paytm",
+            "registration_date": "2024-01-15",
+            "status": "active"
+          }
+        ],
+        "transactions": [
+          {
+            "time": "2024-02-20T16:20:00Z",
+            "amount": 75000,
+            "direction": "incoming",
+            "processed_by": "paytm",
+            "transaction_ref": "PTM-240220-002",
+            "status": "success"
+          }
+        ]
+      },
+
+      "social_media": {
+        "meta_platforms": {
+          "phone_number": "+91-8901234567",
+          "instagram_handles": [
+            {
+              "username": "anjali_love_forever",
+              "profile_id": "IG-2345678901",
+              "creation_date": "2024-01-05",
+              "status": "active"
+            },
+            {
+              "username": "model_anjali_mumbai",
+              "profile_id": "IG-3456789012",
+              "creation_date": "2024-01-08",
+              "status": "active"
+            }
+          ],
+          "facebook_profiles": [
+            {
+              "profile_name": "Anjali Mehta",
+              "profile_id": "FB-8901234567",
+              "profile_url": "facebook.com/anjali.mehta.model",
+              "creation_date": "2024-01-01",
+              "status": "active"
+            }
+          ],
+          "facebook_pages": []
+        },
+        "activity_logs": [
+          {
+            "linked_phone_number": "+91-8901234567",
+            "platform": "instagram",
+            "date": "2024-02-27",
+            "ip_address": "117.205.67.123",
+            "device": {
+              "type": "mobile",
+              "os": "iOS 17",
+              "browser": "Instagram App",
+              "device_id": "DEV-IOS-789012"
+            },
+            "location": {
+              "city": "Mumbai",
+              "state": "Maharashtra",
+              "country": "India",
+              "coordinates": {
+                "latitude": 18.9220,
+                "longitude": 72.8347
+              }
+            },
+            "social_media_handle": "anjali_love_forever",
+            "activity_type": "message"
+          }
+        ],
+        "linked_profiles": [
+          {
+            "platform": "whatsapp",
+            "username": "+91-8901234567",
+            "connection_type": "same_phone",
+            "verification_status": "verified"
+          }
+        ]
+      },
+
+      "additional_info": {
+        "modus_operandi": "Romance scam using fake female profiles to target lonely men on dating apps and social media",
+        "fraud_type": "romance",
+        "estimated_loss_amount": 1800000,
+        "victim_count": 8,
+        "investigation_officer": "Sub-Inspector Priya Nair",
+        "case_status": "open",
+        "related_cases": ["FIR/2024/ROM/001"],
+        "notes": "Uses stolen photos of models. Creates emotional attachment before asking for money for fake emergencies."
+      }
+    }
+  },
+  {
+    "scammer_profile": {
+      "case_id": "FIR/2024/LOT/005",
+      "investigation_date": "2024-04-02",
+      "status": "under_investigation",
+      
+      "telecom": {
+        "primary_phone": {
+          "phone_number": "+91-9123456780",
+          "sim_holder_name": "Mohammad Ibrahim Khan",
+          "id_proof": {
+            "type": "voter_id",
+            "number": "VID7890123456",
+            "verified": true
+          },
+          "registered_address": {
+            "street": "House No. 567, Old City",
+            "city": "Hyderabad",
+            "state": "Telangana",
+            "pincode": "500002",
+            "country": "India"
+          },
+          "date_of_activation": "2023-12-10",
+          "service_provider": "bsnl",
+          "sim_retailer": {
+            "name": "BSNL Customer Service Center",
+            "location": "Charminar, Hyderabad",
+            "retailer_id": "BSNL-HYD-890"
+          },
+          "porting_info": {
+            "previous_operator": "",
+            "porting_date": "",
+            "porting_request_id": ""
+          },
+          "imei": ["863456789012345", "863456789012346"],
+          "sim_last_used_area": {
+            "location": "Hyderabad Old City",
+            "timestamp": "2024-04-01T12:15:00Z",
+            "tower_id": "HYD-OC-003"
+          }
+        },
+        "multisim_check": [
+          {
+            "phone_number": "+91-8123456789",
+            "sim_holder_name": "M Ibrahim",
+            "service_provider": "jio",
+            "status": "inactive",
+            "registration_date": "2023-10-15"
+          }
+        ]
+      },
+
+      "banking": {
+        "primary_account": {
+          "account_holder_name": "Mohammad Ibrahim Khan",
+          "father_name": "Abdul Rahman Khan",
+          "account_number": "33445566778899",
+          "phone_number": "+91-9123456780",
+          "email_id": "ibrahim.winner2024@gmail.com",
+          "date_of_account_creation": "2023-11-20",
+          "mode_of_creation": "agent",
+          "kyc_bank": "SBI",
+          "ifsc": "SBIN0003456",
+          "branch_details": {
+            "name": "Charminar Branch",
+            "address": "Near Charminar, Hyderabad",
+            "code": "3456"
+          }
+        },
+        "transactions": [
+          {
+            "date": "2024-03-25",
+            "transaction_id": "TXN240325005",
+            "type": "credit",
+            "amount": 25000,
+            "direction": "to",
+            "counterparty": "Lottery Victim - Ravi Gupta",
+            "upi_bank_ref": "UPI-SBI-240325-005",
+            "status": "success"
+          },
+          {
+            "date": "2024-03-28",
+            "transaction_id": "TXN240328006",
+            "type": "credit",
+            "amount": 15000,
+            "direction": "to",
+            "counterparty": "Lottery Victim - Sunita Devi",
+            "upi_bank_ref": "UPI-SBI-240328-006",
+            "status": "success"
+          }
+        ],
+        "cross_linked_accounts": [
+          {
+            "account_number": "55667788990011",
+            "bank_name": "Canara Bank",
+            "ifsc": "CNRB0003456",
+            "relationship": "same_kyc"
+          }
+        ],
+        "frozen_accounts": []
+      },
+
+      "upi_merchant": {
+        "primary_merchant": {
+          "upi_id": "",
+          "merchant_name": "",
+          "bank": "",
+          "account_holder": "",
+          "registration_no": "",
+          "business_address": {
+            "street": "",
+            "city": "",
+            "state": "",
+            "pincode": ""
+          },
+          "gstin": ""
+        },
+        "multiple_upi_services": [
+          {
+            "upi_id": "9123456780@bhim",
+            "service_provider": "bhim",
+            "registration_date": "2023-12-15",
+            "status": "active"
+          }
+        ],
+        "transactions": [
+          {
+            "time": "2024-03-25T11:30:00Z",
+            "amount": 25000,
+            "direction": "incoming",
+            "processed_by": "bhim",
+            "transaction_ref": "BHIM-240325-001",
+            "status": "success"
+          }
+        ]
+      },
+
+      "social_media": {
+        "meta_platforms": {
+          "phone_number": "+91-9123456780",
+          "instagram_handles": [],
+          "facebook_profiles": [
+            {
+              "profile_name": "Mohammad Ibrahim - Lottery Officer",
+              "profile_id": "FB-9123456780",
+              "profile_url": "facebook.com/lottery.officer.ibrahim",
+              "creation_date": "2023-11-25",
+              "status": "active"
+            }
+          ],
+          "facebook_pages": [
+            {
+              "page_name": "International Lottery Commission",
+              "page_id": "PAGE-987654321",
+              "category": "Government Organization",
+              "creation_date": "2023-12-01",
+              "admin_details": "Mohammad Ibrahim Khan"
+            }
+          ]
+        },
+        "activity_logs": [
+          {
+            "linked_phone_number": "+91-9123456780",
+            "platform": "facebook",
+            "date": "2024-04-01",
+            "ip_address": "49.207.212.89",
+            "device": {
+              "type": "mobile",
+              "os": "Android 11",
+              "browser": "Facebook App",
+              "device_id": "DEV-AND-345678"
+            },
+            "location": {
+              "city": "Hyderabad",
+              "state": "Telangana",
+              "country": "India",
+              "coordinates": {
+                "latitude": 17.3850,
+                "longitude": 78.4867
+              }
+            },
+            "social_media_handle": "lottery.officer.ibrahim",
+            "activity_type": "message"
+          }
+        ],
+        "linked_profiles": [
+          {
+            "platform": "whatsapp",
+            "username": "+91-9123456780",
+            "connection_type": "same_phone",
+            "verification_status": "verified"
+          }
+        ]
+      },
+
+      "additional_info": {
+        "modus_operandi": "Lottery scam claiming victims have won international lotteries and demanding processing fees",
+        "fraud_type": "lottery",
+        "estimated_loss_amount": 850000,
+        "victim_count": 12,
+        "investigation_officer": "Constable Ramesh Reddy",
+        "case_status": "open",
+        "related_cases": [],
+        "notes": "Impersonates lottery officials from fake international organizations. Demands multiple fees before prize delivery."
+      }
+    }
+  },
+  {
+    "scammer_profile": {
+      "case_id": "FIR/2024/TECH/007",
+      "investigation_date": "2024-05-10",
+      "status": "inactive",
+      
+      "telecom": {
+        "primary_phone": {
+          "phone_number": "+91-7012345678",
+          "sim_holder_name": "David Johnson",
+          "id_proof": {
+            "type": "passport",
+            "number": "P1234567",
+            "verified": false
+          },
+          "registered_address": {
+            "street": "Room 12, PG Accommodation",
+            "city": "Bangalore",
+            "state": "Karnataka",
+            "pincode": "560001",
+            "country": "India"
+          },
+          "date_of_activation": "2024-02-05",
+          "service_provider": "vi",
+          "sim_retailer": {
+            "name": "Vi Store",
+            "location": "MG Road, Bangalore",
+            "retailer_id": "VI-BLR-234"
+          },
+          "porting_info": {
+            "previous_operator": "jio",
+            "porting_date": "2024-02-03",
+            "porting_request_id": "PORT-JIO-VI-20240203-003"
+          },
+          "imei": ["864567890123456"],
+          "sim_last_used_area": {
+            "location": "Bangalore Central",
+            "timestamp": "2024-05-05T09:30:00Z",
+            "tower_id": "BLR-MG-004"
+          }
+        },
+        "multisim_check": [
+          {
+            "phone_number": "+91-6012345679",
+            "sim_holder_name": "D Johnson",
+            "service_provider": "airtel",
+            "status": "inactive",
+            "registration_date": "2024-02-10"
+          }
+        ]
+      },
+
+      "banking": {
+        "primary_account": {
+          "account_holder_name": "David Johnson",
+          "father_name": "Robert Johnson",
+          "account_number": "44556677889900",
+          "phone_number": "+91-7012345678",
+          "email_id": "david.microsoft.support@outlook.com",
+          "date_of_account_creation": "2024-02-01",
+          "mode_of_creation": "online",
+          "kyc_bank": "Axis Bank",
+          "ifsc": "UTIB0004567",
+          "branch_details": {
+            "name": "MG Road Branch",
+            "address": "MG Road, Bangalore",
+            "code": "4567"
+          }
+        },
+        "transactions": [
+          {
+            "date": "2024-04-15",
+            "transaction_id": "TXN240415007",
+            "type": "credit",
+            "amount": 35000,
+            "direction": "to",
+            "counterparty": "Tech Support Victim - Elderly Person",
+            "upi_bank_ref": "UPI-AXIS-240415-007",
+            "status": "success"
+          },
+          {
+            "date": "2024-04-20",
+            "transaction_id": "TXN240420008",
+            "type": "debit",
+            "amount": 30000,
+            "direction": "from",
+            "counterparty": "Gift Card Purchase",
+            "upi_bank_ref": "",
+            "status": "success"
+          }
+        ],
+        "cross_linked_accounts": [],
+        "frozen_accounts": [
+          {
+            "account_number": "44556677889900",
+            "bank_name": "Axis Bank",
+            "freeze_date": "2024-05-06",
+            "freeze_reason": "Tech support scam investigation",
+            "status": "frozen"
+          }
+        ]
+      },
+
+      "upi_merchant": {
+        "primary_merchant": {
+          "upi_id": "",
+          "merchant_name": "",
+          "bank": "",
+          "account_holder": "",
+          "registration_no": "",
+          "business_address": {
+            "street": "",
+            "city": "",
+            "state": "",
+            "pincode": ""
+          },
+          "gstin": ""
+        },
+        "multiple_upi_services": [
+          {
+            "upi_id": "7012345678@paytm",
+            "service_provider": "paytm",
+            "registration_date": "2024-02-08",
+            "status": "suspended"
+          }
+        ],
+        "transactions": [
+          {
+            "time": "2024-04-15T14:45:00Z",
+            "amount": 35000,
+            "direction": "incoming",
+            "processed_by": "paytm",
+            "transaction_ref": "PTM-240415-003",
+            "status": "success"
+          }
+        ]
+      },
+
+      "social_media": {
+        "meta_platforms": {
+          "phone_number": "+91-7012345678",
+          "instagram_handles": [],
+          "facebook_profiles": [
+            {
+              "profile_name": "David Johnson - Microsoft Support",
+              "profile_id": "FB-7012345678",
+              "profile_url": "facebook.com/david.microsoft.tech",
+              "creation_date": "2024-02-01",
+              "status": "deleted"
+            }
+          ],
+          "facebook_pages": [
+            {
+              "page_name": "Microsoft Technical Support India",
+              "page_id": "PAGE-456789123",
+              "category": "Computer & Technology",
+              "creation_date": "2024-02-05",
+              "admin_details": "David Johnson"
+            }
+          ]
+        },
+        "activity_logs": [
+          {
+            "linked_phone_number": "+91-7012345678",
+            "platform": "facebook",
+            "date": "2024-04-30",
+            "ip_address": "103.251.43.167",
+            "device": {
+              "type": "desktop",
+              "os": "Windows 10",
+              "browser": "Chrome 123",
+              "device_id": "DEV-WIN-567890"
+            },
+            "location": {
+              "city": "Bangalore",
+              "state": "Karnataka",
+              "country": "India",
+              "coordinates": {
+                "latitude": 12.9716,
+                "longitude": 77.5946
+              }
+            },
+            "social_media_handle": "david.microsoft.tech",
+            "activity_type": "profile_update"
+          }
+        ],
+        "linked_profiles": []
+      },
+
+      "additional_info": {
+        "modus_operandi": "Tech support scam impersonating Microsoft employees, cold calling elderly victims about computer viruses",
+        "fraud_type": "tech_support",
+        "estimated_loss_amount": 650000,
+        "victim_count": 18,
+        "investigation_officer": "Inspector Lakshmi Prasad",
+        "case_status": "closed",
+        "related_cases": ["FIR/2024/TECH/008", "FIR/2024/TECH/009"],
+        "notes": "Suspect fled after account freeze. Case transferred to cybercrime unit. Victims mostly elderly people."
+      }
+    }
+  }
+]

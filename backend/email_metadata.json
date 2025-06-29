@@ -1,0 +1,12 @@
+{
+    "email_status": {
+        "sent_to_dot": false,
+        "message_ids": {
+            "dot": null,
+            "meta": null,
+            "payment": null
+        },
+        "sent_to_meta": false,
+        "sent_to_payment": false
+    }
+}

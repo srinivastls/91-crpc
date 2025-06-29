@@ -1,0 +1,52 @@
+{
+  "id": "919876543210-1623456789@g.us",
+  "name": "Work From Home - Hiring Now!",
+  "created_at": "2025-06-20T08:55:00Z",
+  "created_by": "+919876543210",
+  "description": "Official group for job opportunities. Only verified users allowed.",
+  "invite_link_enabled": true,
+  "only_admins_can_edit_group_info": true,
+  "only_admins_can_send_messages": false,
+  "participants": [
+    {
+      "number": "+919876543210",
+      "is_admin": true,
+      "is_superadmin": true
+    },
+    {
+      "number": "+919988776655",
+      "is_admin": true,
+      "is_superadmin": false
+    },
+    {
+      "number": "+919910022011",
+      "is_admin": false,
+      "is_superadmin": false
+    },
+    {
+      "number": "+918877012345",
+      "is_admin": false,
+      "is_superadmin": false
+    },
+    {
+      "number": "+917766056789",
+      "is_admin": false,
+      "is_superadmin": false
+    },
+    {
+      "number": "+918899011223",
+      "is_admin": false,
+      "is_superadmin": false
+    },
+    {
+      "number": "+917765533445",
+      "is_admin": false,
+      "is_superadmin": false
+    },
+    {
+      "number": "+916677888990",
+      "is_admin": false,
+      "is_superadmin": false
+    }
+  ]
+}

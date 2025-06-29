@@ -108,8 +108,8 @@ json
 }
 
 # ─── CONFIG ────────────────────────────────────────────────────────────────────
-GMAIL_USER = "bhuvanoutlier@gmail.com"
-GMAIL_PASS = "uhozuqzierqorvqu"
+GMAIL_USER = "aiandhrapolice@gmail.com"
+GMAIL_PASS = "tiwvmdauashsxfgz"
 JSON_PATH = "scammer_profile.json"
 ATTACHMENTS_DIR = "attachments"
 os.makedirs(ATTACHMENTS_DIR, exist_ok=True)

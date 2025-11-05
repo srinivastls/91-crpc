@@ -7,7 +7,7 @@ import io
 
 # Load environment variables from .env (AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_KEY, AZURE_OPENAI_DEPLOYMENT)
 AZURE_OPENAI_ENDPOINT = "https://chatbotaiap.openai.azure.com/"
-AZURE_OPENAI_KEY = "2qi6N6omcDISWZB7vEUILP11JhlujNOrWFB9MyGTJuJjI5A0hmNBJQQJ99BFAC77bzfXJ3w3AAABACOGI5JI"
+
 AZURE_OPENAI_DEPLOYMENT = "gpt-4o"  # or your specific deployment name
 
 if not (AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_KEY and AZURE_OPENAI_DEPLOYMENT):
@@ -16,7 +16,7 @@ if not (AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_KEY and AZURE_OPENAI_DEPLOYMENT):
 # Initialize Azure OpenAI client
 client = AzureOpenAI(
     azure_endpoint="https://chatbotaiap.openai.azure.com/",  # Your endpoint
-    api_key="2qi6N6omcDISWZB7vEUILP11JhlujNOrWFB9MyGTJuJjI5A0hmNBJQQJ99BFAC77bzfXJ3w3AAABACOGI5JI",
+    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
     api_version="2025-01-01-preview",
 )
 

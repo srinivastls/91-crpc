@@ -20,7 +20,7 @@ from transformers import pipeline
 ner_pipeline = pipeline(
     "ner",
     model="dslim/distilbert-NER",  # distillbert NER on HF
-    token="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",
+    
     grouped_entities=True
 )
 
